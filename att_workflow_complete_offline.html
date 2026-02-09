@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AT&T CR Approval Workflow System</title>
+    
+    <style>
+        /* Complete CSS included inline - fully offline */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --att-blue-dark: #00447C;
+            --att-blue-light: #009FDB;
+            --att-blue-bright: #00A8E1;
+            --att-white: #FFFFFF;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(135deg, #00447C 0%, #009FDB 50%, #00447C 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .att-header {
+            background: linear-gradient(90deg, var(--att-blue-dark) 0%, var(--att-blue-light) 100%);
+            border-bottom: 3px solid var(--att-blue-bright);
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header-title h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .header-subtitle {
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin: 0.25rem 0 0 0;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .att-card {
+            background: rgba(0, 68, 124, 0.25);
+            border: 1px solid rgba(0, 159, 219, 0.3);
+            border-radius: 1rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            font-size: 0.875rem;
+            color: white;
+        }
+
+        .btn-primary {
+            background: var(--att-blue-light);
+        }
+
+        .btn-primary:hover {
+            background: var(--att-blue-bright);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: rgba(0, 68, 124, 0.8);
+            border: 1px solid var(--att-blue-light);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 68, 124, 1);
+        }
+
+        .grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .grid-4 { grid-template-columns: repeat(4, 1fr); }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
+
+        @media (max-width: 1024px) {
+            .grid-4 { grid-template-columns: repeat(2, 1fr); }
+            .grid-3 { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 640px) {
+            .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+            .container { padding: 1rem; }
+        }
+
+        .stat-card {
+            padding: 1.5rem;
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 0.25rem;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .role-admin { background: #FF6B35; }
+        .role-owner { background: #4ECDC4; }
+        .role-stakeholder { background: #95E1D3; color: #00447C; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            text-align: left;
+            padding: 1rem;
+            font-weight: 600;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        tbody td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .timeline-container {
+            display: flex;
+            align-items: flex-start;
+            gap: 3rem;
+            overflow-x: auto;
+            padding: 2rem 1rem;
+        }
+
+        .timeline-stage {
+            min-width: 220px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .timeline-connector {
+            position: absolute;
+            top: 2rem;
+            left: calc(100% + 0.5rem);
+            width: 2rem;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.3);
+            z-index: 1;
+        }
+
+        .stage-circle {
+            width: 4rem;
+            height: 4rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 4px solid white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 10;
+            transition: transform 0.3s;
+        }
+
+        .stage-circle:hover {
+            transform: scale(1.1);
+        }
+
+        .stage-info {
+            margin-top: 1rem;
+            text-align: center;
+            width: 100%;
+            max-width: 220px;
+        }
+
+        .stage-name {
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stage-description {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 0.5rem;
+        }
+
+        .substages-container {
+            margin-top: 1.5rem;
+            padding-left: 2rem;
+            border-left: 2px solid rgba(255, 255, 255, 0.3);
+            width: 100%;
+        }
+
+        .substage {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .substage::before {
+            content: '';
+            position: absolute;
+            left: -2rem;
+            top: 1.25rem;
+            width: 2rem;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .substage-circle {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+            flex-shrink: 0;
+        }
+
+        .substage-info {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+        }
+
+        .status-completed { background: #10B981; }
+        .status-in-progress { background: #F59E0B; }
+        .status-pending { background: #F59E0B; }
+        .status-not-started { background: #6B7280; }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: rgba(0, 68, 124, 0.95);
+            border: 1px solid rgba(0, 159, 219, 0.3);
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            font-size: 1rem;
+        }
+
+        .hidden { display: none; }
+        
+        .icon {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+
+        .icon-lg {
+            width: 2.5rem;
+            height: 2.5rem;
+        }
+
+        .landing-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .role-card {
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .role-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--att-blue-bright);
+        }
+
+        .role-icon {
+            width: 4rem;
+            height: 4rem;
+            margin: 0 auto 1.5rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .template-card {
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .template-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .mb-2 { margin-bottom: 1rem; }
+        .mb-4 { margin-bottom: 1.5rem; }
+        .mb-6 { margin-bottom: 2rem; }
+        .mt-4 { margin-top: 1.5rem; }
+        .mt-6 { margin-top: 2rem; }
+        .p-6 { padding: 2rem; }
+        .text-center { text-align: center; }
+        .text-xl { font-size: 1.25rem; }
+        .text-2xl { font-size: 1.5rem; }
+        .text-4xl { font-size: 2.25rem; }
+        .font-bold { font-weight: 700; }
+        .flex { display: flex; }
+        .gap-4 { gap: 1rem; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 68, 124, 0.3);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--att-blue-light);
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Landing Page -->
+    <div id="landing-page" class="landing-container">
+        <div style="max-width: 1200px; width: 100%;">
+            <div class="text-center mb-6">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 1.5rem;">
+                    <svg class="icon-lg" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM4.332 8.027a6.012 6.012 0 011.912-2.706C6.512 5.73 6.974 6 7.5 6A1.5 1.5 0 019 7.5V8a2 2 0 004 0 2 2 0 011.523-1.943A5.977 5.977 0 0116 10c0 .34-.028.675-.083 1H15a2 2 0 00-2 2v2.197A5.973 5.973 0 0110 16v-2a2 2 0 00-2-2 2 2 0 01-2-2 2 2 0 00-1.668-1.973z" clip-rule="evenodd" />
+                    </svg>
+                    <h1 class="text-4xl font-bold">AT&T</h1>
+                </div>
+                <h2 class="text-2xl font-bold mb-2">CR Approval Workflow System</h2>
+                <p style="color: rgba(255,255,255,0.8)">Select your role to continue</p>
+            </div>
+
+            <div class="grid grid-3">
+                <div class="att-card role-card" onclick="showRole('admin')">
+                    <div class="role-icon" style="background: #FF6B35;">
+                        <svg class="icon-lg" fill="white" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Admin</h3>
+                    <p class="mb-4" style="font-size: 0.875rem; color: rgba(255,255,255,0.8)">Onboard projects and manage users</p>
+                    <span class="role-badge role-admin">Full Access</span>
+                </div>
+
+                <div class="att-card role-card" onclick="showRole('owner')">
+                    <div class="role-icon" style="background: #4ECDC4;">
+                        <svg class="icon-lg" fill="white" viewBox="0 0 20 20">
+                            <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Product Owner</h3>
+                    <p class="mb-4" style="font-size: 0.875rem; color: rgba(255,255,255,0.8)">Build and manage workflows</p>
+                    <span class="role-badge role-owner">Create & Manage</span>
+                </div>
+
+                <div class="att-card role-card" onclick="showRole('stakeholder')">
+                    <div class="role-icon" style="background: #95E1D3;">
+                        <svg class="icon-lg" fill="#00447C" viewBox="0 0 20 20">
+                            <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+                            <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Stakeholder</h3>
+                    <p class="mb-4" style="font-size: 0.875rem; color: rgba(255,255,255,0.8)">Monitor workflow progress</p>
+                    <span class="role-badge role-stakeholder">View Only</span>
+                </div>
+            </div>
+
+            <div class="text-center mt-6">
+                <p style="font-size: 0.875rem; color: rgba(255,255,255,0.7)">
+                    ✨ Fully Offline - No Internet Required ✨
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-dashboard" class="hidden">
+        <header class="att-header">
+            <div class="header-container">
+                <div class="header-logo">
+                    <svg class="icon-lg" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM4.332 8.027a6.012 6.012 0 011.912-2.706C6.512 5.73 6.974 6 7.5 6A1.5 1.5 0 019 7.5V8a2 2 0 004 0 2 2 0 011.523-1.943A5.977 5.977 0 0116 10c0 .34-.028.675-.083 1H15a2 2 0 00-2 2v2.197A5.973 5.973 0 0110 16v-2a2 2 0 00-2-2 2 2 0 01-2-2 2 2 0 00-1.668-1.973z" clip-rule="evenodd" />
+                    </svg>
+                    <div class="header-title">
+                        <h1>AT&T Workflow Management</h1>
+                        <p class="header-subtitle">Admin Portal</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <span class="role-badge role-admin">Admin</span>
+                    <button onclick="showRole(null)" class="btn btn-secondary">Switch Role</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="container">
+            <div class="grid grid-4 mb-6">
+                <div class="att-card stat-card">
+                    <div class="stat-header">
+                        <svg class="icon" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16z" /></svg>
+                        <span class="stat-value">12</span>
+                    </div>
+                    <p class="stat-label">Active Projects</p>
+                </div>
+                <div class="att-card stat-card">
+                    <div class="stat-header">
+                        <svg class="icon" fill="currentColor" viewBox="0 0 20 20"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                        <span class="stat-value">48</span>
+                    </div>
+                    <p class="stat-label">Total Users</p>
+                </div>
+                <div class="att-card stat-card">
+                    <div class="stat-header">
+                        <svg class="icon" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5z" /></svg>
+                        <span class="stat-value">156</span>
+                    </div>
+                    <p class="stat-label">Workflows</p>
+                </div>
+                <div class="att-card stat-card">
+                    <div class="stat-header">
+                        <svg class="icon" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" /></svg>
+                        <span class="stat-value">89%</span>
+                    </div>
+                    <p class="stat-label">Completion Rate</p>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <button onclick="alert('Project onboarding feature - connect to backend')" class="btn btn-primary">
+                    <svg class="icon" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" /></svg>
+                    Onboard New Project
+                </button>
+            </div>
+
+            <div class="att-card p-6">
+                <h2 class="text-xl font-bold mb-4">Projects Overview</h2>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Project Name</th>
+                                <th>Department</th>
+                                <th>Owner</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="font-bold">5G Network Expansion - Dallas</td>
+                                <td>Network Operations</td>
+                                <td>John Smith</td>
+                                <td><span class="role-badge status-completed">ACTIVE</span></td>
+                                <td>2024-01-15</td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold">FirstNet Enhancement Program</td>
+                                <td>Public Safety</td>
+                                <td>Sarah Johnson</td>
+                                <td><span class="role-badge status-completed">ACTIVE</span></td>
+                                <td>2024-01-10</td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold">Fiber Infrastructure Upgrade</td>
+                                <td>Engineering</td>
+                                <td>Mike Chen</td>
+                                <td><span class="role-badge status-pending">PLANNING</span></td>
+                                <td>2024-01-20</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Owner Dashboard -->
+    <div id="owner-dashboard" class="hidden">
+        <header class="att-header">
+            <div class="header-container">
+                <div class="header-logo">
+                    <svg class="icon-lg" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16z" />
+                    </svg>
+                    <div class="header-title">
+                        <h1>AT&T Workflow Management</h1>
+                        <p class="header-subtitle">Product Owner Portal</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <span class="role-badge role-owner">Product Owner</span>
+                    <button onclick="showRole(null)" class="btn btn-secondary">Switch Role</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="container">
+            <div class="mb-4">
+                <h2 class="text-2xl font-bold mb-2">My Projects</h2>
+                <p style="font-size: 0.875rem; color: rgba(255,255,255,0.8)">
+                    Create and manage approval workflows for your projects
+                </p>
+            </div>
+
+            <div class="mb-6">
+                <button onclick="alert('Workflow builder - connect to backend')" class="btn btn-primary">
+                    <svg class="icon" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" /></svg>
+                    Build Custom Workflow
+                </button>
+            </div>
+
+            <div class="grid grid-3">
+                <div class="att-card template-card">
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="text-xl font-bold">Network Infrastructure Change</h3>
+                        <span class="role-badge" style="background: var(--att-blue-light); font-size: 0.75rem;">Infrastructure</span>
+                    </div>
+                    <p class="mb-4" style="font-size: 0.875rem; color: rgba(255,255,255,0.8)">
+                        Standard approval for network modifications
+                    </p>
+                    <p class="mb-4" style="font-size: 0.875rem; color: rgba(255,255,255,0.7)">4 stages</p>
+                    <button onclick="alert('Use template feature')" class="btn btn-secondary" style="width: 100%; font-size: 0.875rem;">
+                        Use Template
+                    </button>
+                </div>
+
+                <div class="att-card template-card">
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="text-xl font-bold">Service Deployment</h3>
+                        <span class="role-badge" style="background: var(--att-blue-light); font-size: 0.75rem;">Deployment</span>
+                    </div>
+                    <p class="mb-4" style="font-size: 0.875rem; color: rgba(255,255,255,0.8)">
+                        New service deployment approval
+                    </p>
+                    <p class="mb-4" style="font-size: 0.875rem; color: rgba(255,255,255,0.7)">4 stages</p>
+                    <button onclick="alert('Use template feature')" class="btn btn-secondary" style="width: 100%; font-size: 0.875rem;">
+                        Use Template
+                    </button>
+                </div>
+
+                <div class="att-card template-card">
+                    <div class="flex justify-between items-start mb-4">
+                        <h3 class="text-xl font-bold">Policy & Compliance</h3>
+                        <span class="role-badge" style="background: var(--att-blue-light); font-size: 0.75rem;">Governance</span>
+                    </div>
+                    <p class="mb-4" style="font-size: 0.875rem; color: rgba(255,255,255,0.8)">
+                        Policy updates and compliance
+                    </p>
+                    <p class="mb-4" style="font-size: 0.875rem; color: rgba(255,255,255,0.7)">4 stages</p>
+                    <button onclick="alert('Use template feature')" class="btn btn-secondary" style="width: 100%; font-size: 0.875rem;">
+                        Use Template
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stakeholder View -->
+    <div id="stakeholder-view" class="hidden">
+        <header class="att-header">
+            <div class="header-container">
+                <div class="header-logo">
+                    <svg class="icon-lg" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16z" />
+                    </svg>
+                    <div class="header-title">
+                        <h1>AT&T Workflow Management</h1>
+                        <p class="header-subtitle">Stakeholder Portal (View Only)</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <span class="role-badge role-stakeholder">Stakeholder</span>
+                    <button onclick="showRole(null)" class="btn btn-secondary">Switch Role</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="container">
+            <div class="att-card p-6 mb-6">
+                <h2 class="text-2xl font-bold mb-2">5G Network Expansion - Dallas Metro</h2>
+                <p class="mb-4" style="color: rgba(255,255,255,0.8)">
+                    Infrastructure upgrade for 5G deployment across Dallas metropolitan area
+                </p>
+                <div class="flex items-center gap-2">
+                    <span style="font-size: 0.875rem; color: rgba(255,255,255,0.7)">Status:</span>
+                    <span class="role-badge status-in-progress">IN PROGRESS</span>
+                </div>
+            </div>
+
+            <div class="att-card p-6 mb-6">
+                <h3 class="text-xl font-bold mb-6">Approval Progress</h3>
+                <div class="timeline-container">
+                    <div class="timeline-stage">
+                        <div class="timeline-connector"></div>
+                        <div class="stage-circle status-completed">
+                            <svg class="icon" fill="white" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" />
+                            </svg>
+                        </div>
+                        <div class="stage-info">
+                            <p class="stage-name">Business Impact</p>
+                            <p class="stage-description">Initial assessment</p>
+                            <p style="font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase; margin-top: 0.5rem;">COMPLETED</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-stage">
+                        <div class="timeline-connector"></div>
+                        <div class="stage-circle status-in-progress">
+                            <svg class="icon" fill="white" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" />
+                            </svg>
+                        </div>
+                        <div class="stage-info">
+                            <p class="stage-name">Technical Review</p>
+                            <p class="stage-description">Technical validation</p>
+                            <p style="font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase; margin-top: 0.5rem;">IN PROGRESS</p>
+                            
+                            <div class="substages-container">
+                                <div class="substage">
+                                    <div class="substage-circle status-completed">
+                                        <svg style="width: 1rem; height: 1rem;" fill="white" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" />
+                                        </svg>
+                                    </div>
+                                    <div class="substage-info">
+                                        <p style="font-weight: 600; font-size: 0.875rem; margin-bottom: 0.25rem;">Design Review</p>
+                                        <p style="font-size: 0.75rem; color: rgba(255,255,255,0.7);">Network design validation</p>
+                                    </div>
+                                </div>
+
+                                <div class="substage">
+                                    <div class="substage-circle status-in-progress">
+                                        <svg style="width: 1rem; height: 1rem;" fill="white" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" />
+                                        </svg>
+                                    </div>
+                                    <div class="substage-info">
+                                        <p style="font-weight: 600; font-size: 0.875rem; margin-bottom: 0.25rem;">Security Assessment</p>
+                                        <p style="font-size: 0.75rem; color: rgba(255,255,255,0.7);">Security validation</p>
+                                    </div>
+                                </div>
+
+                                <div class="substage">
+                                    <div class="substage-circle status-pending">
+                                        <svg style="width: 1rem; height: 1rem;" fill="white" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" />
+                                        </svg>
+                                    </div>
+                                    <div class="substage-info">
+                                        <p style="font-weight: 600; font-size: 0.875rem; margin-bottom: 0.25rem;">Capacity Planning</p>
+                                        <p style="font-size: 0.75rem; color: rgba(255,255,255,0.7);">Resource planning</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-stage">
+                        <div class="timeline-connector"></div>
+                        <div class="stage-circle status-pending">
+                            <svg class="icon" fill="white" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" />
+                            </svg>
+                        </div>
+                        <div class="stage-info">
+                            <p class="stage-name">CAB Approval</p>
+                            <p class="stage-description">Board review</p>
+                            <p style="font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase; margin-top: 0.5rem;">PENDING</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-stage">
+                        <div class="stage-circle status-not-started">
+                            <svg class="icon" fill="white" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" />
+                            </svg>
+                        </div>
+                        <div class="stage-info">
+                            <p class="stage-name">Executive Approval</p>
+                            <p class="stage-description">Final sign-off</p>
+                            <p style="font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); text-transform: uppercase; margin-top: 0.5rem;">NOT STARTED</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="att-card p-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <svg class="icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+                        <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    <h3 class="text-xl font-bold">View-Only Access</h3>
+                </div>
+                <p style="font-size: 0.875rem; color: rgba(255,255,255,0.8)">
+                    You have read-only access to this workflow. Contact the Product Owner or Admin to request changes.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Pure JavaScript - No external dependencies
+        function showRole(role) {
+            // Hide all views
+            document.getElementById('landing-page').classList.add('hidden');
+            document.getElementById('admin-dashboard').classList.add('hidden');
+            document.getElementById('owner-dashboard').classList.add('hidden');
+            document.getElementById('stakeholder-view').classList.add('hidden');
+
+            // Show selected view
+            if (role === 'admin') {
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+            } else if (role === 'owner') {
+                document.getElementById('owner-dashboard').classList.remove('hidden');
+            } else if (role === 'stakeholder') {
+                document.getElementById('stakeholder-view').classList.remove('hidden');
+            } else {
+                document.getElementById('landing-page').classList.remove('hidden');
+            }
+        }
+
+        // Initialize - show landing page
+        showRole(null);
+    </script>
+</body>
+</html>
